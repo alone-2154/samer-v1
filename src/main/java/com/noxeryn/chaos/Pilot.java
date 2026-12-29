@@ -31,9 +31,15 @@ public class Pilot implements ClientModInitializer {
 
     private void tick(Minecraft client) {
         if (client.player == null || client.level == null) return;
+            client.options.pauseOnLostFocus = false;
         String word = ShortChaos.COMMANDS.poll();
-        if (word != null) obey(client, word);
-
+        if (word != null) {
+            System.out.println("[ShortChaos] got: " + word);
+            if (client.gui.screen() instanceof InventoryScreen || client.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) {
+                client.gui.setScreen(null);
+            }
+            obey(client, word);
+        }
         if (holdTicks > 0 && --holdTicks == 0) held.setDown(false);
         if (inventoryTicks > 0 && --inventoryTicks == 0 && client.gui.screen() instanceof InventoryScreen) {
             client.gui.setScreen(null);
