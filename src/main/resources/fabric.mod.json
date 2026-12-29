@@ -5,6 +5,6 @@
   "name": "Short Chaos",
   "description": "Viewers change the game during a live stream",
   "environment": "*",
-  "entrypoints": { "main": ["com.noxeryn.chaos.ShortChaos"] },
+  "entrypoints": { "main": ["com.noxeryn.chaos.ShortChaos"], "client": ["com.noxeryn.chaos.Pilot"] },
   "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "fabric-api": "*", "java": ">=25" }
 }
