@@ -124,7 +124,10 @@ public class ShortChaos implements ModInitializer {
                     if (!history) for (var item : body.getAsJsonArray("items")) {
                         JsonObject o = item.getAsJsonObject();
                         var message = o.getAsJsonObject("snippet").get("displayMessage");
-                        if (message != null) onChat(message.getAsString());
+                       if (message != null) {
+    System.out.println("[ShortChaos] chat: " + message.getAsString());
+    onChat(message.getAsString());
+}
                     }
                 }
             } catch (Exception e) {
