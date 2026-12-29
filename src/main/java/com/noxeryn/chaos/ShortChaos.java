@@ -40,11 +40,14 @@ public class ShortChaos implements ModInitializer {
     public void onInitialize() {
         loadSettings();
         startLocalServer();
+        // never print the key itself
+        System.out.println("[ShortChaos] key found: " + !apiKey.isEmpty() + ", video: " + video);
         if (!apiKey.isEmpty() && !video.isEmpty()) start("chaos-chat", this::readChat);
     }
 
     private void loadSettings() {
         Path file = FabricLoader.getInstance().getConfigDir().resolve("shortchaos.properties");
+        System.out.println("[ShortChaos] settings file: " + file.toAbsolutePath());
         try {
             if (!Files.exists(file)) Files.writeString(file, "api_key=\nlive_url=\n");
             Properties p = new Properties();
@@ -91,12 +94,14 @@ public class ShortChaos implements ModInitializer {
     }
 
     private synchronized void onChat(String msg) {
-        String command = msg.trim().replace('أ', 'ا').replace('إ', 'ا');
+        // remove hidden direction marks that can come with Arabic text
+        String command = msg.replaceAll("\\p{Cf}", "").trim().replace('أ', 'ا').replace('إ', 'ا');
         if (!WORDS.contains(command)) return;
         long now = System.currentTimeMillis();
         if (now - lastUsed.getOrDefault(command, 0L) < COMMAND_WAIT) return;
         lastUsed.put(command, now);
         COMMANDS.add(command);
+        System.out.println("[ShortChaos] command: " + command);
     }
 
     private static void start(String name, Runnable job) {
@@ -114,6 +119,7 @@ public class ShortChaos implements ModInitializer {
                     chatId = get("videos?part=liveStreamingDetails&id=" + video)
                             .getAsJsonArray("items").get(0).getAsJsonObject()
                             .getAsJsonObject("liveStreamingDetails").get("activeLiveChatId").getAsString();
+                    System.out.println("[ShortChaos] connected to live chat");
                     wait = 1000;
                 } else {
                     JsonObject body = get("liveChat/messages?part=snippet&liveChatId=" + chatId
@@ -124,14 +130,14 @@ public class ShortChaos implements ModInitializer {
                     if (!history) for (var item : body.getAsJsonArray("items")) {
                         JsonObject o = item.getAsJsonObject();
                         var message = o.getAsJsonObject("snippet").get("displayMessage");
-                       if (message != null) {
-    System.out.println("[ShortChaos] chat: " + message.getAsString());
-    onChat(message.getAsString());
-}
+                        if (message != null) {
+                            System.out.println("[ShortChaos] chat: " + message.getAsString());
+                            onChat(message.getAsString());
+                        }
                     }
                 }
             } catch (Exception e) {
-                System.err.println("[ShortChaos] Live chat: " + e.getMessage());
+                System.err.println("[ShortChaos] Live chat: " + e);
             }
             if (!pause(wait)) return;
         }
