@@ -1,5 +1,5 @@
 package com.noxeryn.chaos;
-
+import net.minecraft.world.item.component.SwingAnimation;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.KeyMapping;
