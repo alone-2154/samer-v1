@@ -132,7 +132,7 @@ public class Pilot implements ClientModInitializer {
         client.options.keyJump.setDown(player.horizontalCollision || player.isInWater());
         if (best < 3f && attackWait == 0) {
             client.gameMode.attack(player, target);
-            player.swing(InteractionHand.MAIN_HAND);
+           player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             attackWait = 13;
         }
     }
